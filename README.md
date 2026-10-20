@@ -128,6 +128,8 @@ python -m features.builder
 
 python models/_xgboost.py
 python models/goals_model.py
+
+python models/plot_metrics.py   # optional: regenerate metric curves
 ```
 
 `features/xg.py` and `features/market.py` are data collectors. Their dependencies, `understatapi` and `beautifulsoup4`, are included in `requirements.txt`. `models/_xgboost.py` trains and saves the outcome classifier and its feature-column list; `models/tune_xg.py` performs a randomized hyperparameter search before evaluating its best classifier.
@@ -140,13 +142,39 @@ python -m tests.api
 
 You can run this test file to test the API locally.
 
-## Classifier Confusion Matrix and Feature Importance
+## Metric Curves
 
-|             | Predicted Home | Predicted Draw | Predicted Away |
-|-------------|----------------|----------------|----------------|
-| Actual Home | 130            | 9              | 23             |
-| Actual Draw | 55             | 10             | 39             |
-| Actual Away | 35             | 5              | 74             |
+Run `models/plot_metrics.py` to retrain both models with evaluation tracking and generate diagnostic plots. The script produces two figures saved to `models/`:
+
+```bash
+python models/plot_metrics.py
+```
+
+### Classifier Metrics (`models/classifier_metrics.png`)
+
+Evaluates the XGBoost multiclass result classifier (H / D / A):
+
+| Panel                  | Description                                                                                       |
+|------------------------|---------------------------------------------------------------------------------------------------|
+| Confusion Matrix       | Counts of correct and misclassified predictions for each outcome class.                           |
+| ROC Curves             | One-vs-Rest ROC curves with per-class AUC. Measures how well the model separates each class from the other two. |
+| Precision-Recall Curves| Per-class precision-recall trade-off with average precision (AP). More informative than ROC when classes are imbalanced. |
+| Training and Validation Loss | Multiclass log loss (mlogloss) over boosting rounds. Divergence between train and validation indicates overfitting. |
+
+### Regressor Metrics (`models/regressor_metrics.png`)
+
+Evaluates the two XGBoost Poisson regressors (home goals, away goals):
+
+| Panel                          | Description                                                                                 |
+|--------------------------------|---------------------------------------------------------------------------------------------|
+| Actual vs Predicted (Home)     | Scatter plot comparing predicted home goals against actual, with MAE and RMSE in the title.  |
+| Actual vs Predicted (Away)     | Same scatter plot for away goals.                                                            |
+| Mean Error by Actual Goal Count| Bar chart of mean prediction error grouped by the actual number of goals scored. Shows where the model over- or under-predicts. |
+| Residual Distribution (Home)   | Histogram of residuals (predicted minus actual) for home goals, with mean and standard deviation. |
+| Residual Distribution (Away)   | Same residual histogram for away goals.                                                      |
+| Training and Validation Loss   | Poisson negative log-likelihood over boosting rounds for both home and away regressors.      |
+
+### Classifier Feature Importance
 
 ```
                    Feature  Importance
