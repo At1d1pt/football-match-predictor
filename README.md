@@ -1,4 +1,4 @@
-⚠️ Project may break due to understat-api not working right now.
+⚠️ Project may break due to understat-api not working right now.  
 ⚠️ Data is outdated until understat-api is back.
 
 # Golazo — Premier League Match Prediction API
