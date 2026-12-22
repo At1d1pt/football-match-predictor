@@ -1,3 +1,5 @@
+⚠️ Project may break due to understat-api not working right now.
+
 # Golazo — Premier League Match Prediction API
 
 Golazo is a FastAPI backend for Premier League match predictions. It combines a trained XGBoost result classifier, two XGBoost Poisson goal regressors, historical match statistics, Elo ratings, expected-goals data, and team market values. Optional integrations add current league standings and live bookmaker odds.
